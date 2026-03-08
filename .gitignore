@@ -1,0 +1,6 @@
+node_modules/
+android/
+www/
+*.apk
+serve-apk.js
+package-lock.json

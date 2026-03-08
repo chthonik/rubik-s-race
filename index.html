@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Rubik's Race Virtual</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="index.css">
+</head>
+
+<body>
+
+    <!-- Main Game UI -->
+    <main id="game-ui">
+        <header class="top-bar">
+            <h1>Rubik's Race</h1>
+            <button id="btn-quit" class="small-button">Quit Game</button>
+        </header>
+
+        <div id="play-area">
+
+            <!-- Player 1 Side -->
+            <div class="player-panel" id="panel-p1">
+                <div class="player-info">
+                    <h2>Player 1</h2>
+                    <div class="score-pill">Score: <span id="score-p1">0</span></div>
+                    <div class="controls-hint keyboard-hint">Controls: <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd>
+                        <kbd>D</kbd> or <span class="click-hint">Click</span></div>
+                    <div class="controls-hint touch-hint">Tap or Swipe to slide</div>
+                </div>
+                <div class="board-wrapper" id="wrapper-p1">
+                    <div class="board-frame">
+                        <div class="board" id="board-p1"></div>
+                    </div>
+                    <div class="center-highlight"></div>
+                </div>
+            </div>
+
+            <!-- Center Info (Target Pattern & Timer) -->
+            <div class="center-panel">
+                <div class="target-wrapper">
+                    <h3>Scrambler</h3>
+                    <div class="target-frame">
+                        <div class="target-board" id="target-board"></div>
+                    </div>
+                </div>
+
+                <div class="match-info">
+                    <div id="timer">00.00</div>
+                </div>
+            </div>
+
+            <!-- Player 2 / CPU Side -->
+            <div class="player-panel" id="panel-p2">
+                <div class="player-info">
+                    <h2 id="name-p2">Player 2</h2>
+                    <div class="score-pill">Score: <span id="score-p2">0</span></div>
+                    <div class="controls-hint keyboard-hint" id="hint-p2">Controls: <kbd>↑</kbd> <kbd>←</kbd>
+                        <kbd>↓</kbd>
+                        <kbd>→</kbd> or <span class="click-hint">Click</span>
+                    </div>
+                    <div class="controls-hint touch-hint" id="hint-p2-touch">Tap or Swipe to slide</div>
+                </div>
+                <div class="board-wrapper" id="wrapper-p2">
+                    <div class="board-frame">
+                        <div class="board" id="board-p2"></div>
+                    </div>
+                    <div class="center-highlight"></div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Overlay: Main Menu -->
+    <div id="menu-overlay" class="overlay active">
+        <div class="modal">
+            <h1 class="logo-text">Rubik's Race</h1>
+            <p class="subtitle">Fast-Paced Strategy Sequence</p>
+
+            <div class="menu-group" id="menu-main">
+                <button class="mega-button" id="btn-mode-human">2-Player (Local)</button>
+                <button class="mega-button" id="btn-mode-cpu">Play vs CPU</button>
+            </div>
+
+            <div class="menu-group hidden" id="menu-difficulty">
+                <h2>Select CPU Difficulty</h2>
+                <div class="diff-buttons">
+                    <button class="action-button" data-diff="easy">Easy</button>
+                    <button class="action-button" data-diff="medium">Medium</button>
+                    <button class="action-button" data-diff="hard">Hard</button>
+                </div>
+                <button class="text-button" id="btn-back-menu">← Back</button>
+            </div>
+
+            <div class="instructions">
+                <h3>How to Play:</h3>
+                <p>1. The scrambler creates a random 3×3 pattern.</p>
+                <p>2. Slide the tiles on your 5×5 board.</p>
+                <p>3. Be the first to match the 3×3 pattern in the center!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overlay: Round Results -->
+    <div id="result-overlay" class="overlay hidden">
+        <div class="modal">
+            <h2 id="result-winner" class="winner-text">Player 1 Wins!</h2>
+            <p id="result-time">Time: 12.34s</p>
+            <button class="mega-button" id="btn-next-round">Next Round</button>
+            <button class="text-button" id="btn-quit-result">Quit to Menu</button>
+        </div>
+    </div>
+
+    <!-- Pre-game countdown -->
+    <div id="countdown-overlay" class="overlay hidden overlay-transparent">
+        <div id="countdown-text" class="huge-text">3</div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+
+</html>

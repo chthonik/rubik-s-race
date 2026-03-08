@@ -1,0 +1,13 @@
+{
+  "appId": "com.rubikrace.game",
+  "appName": "Rubik's Race",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "buildOptions": {
+      "signingType": "apksigner"
+    }
+  }
+}
