@@ -163,48 +163,75 @@ class Board {
         }
     }
 
-    // Slide tile at (r,c) into the adjacent empty space. Returns true if successful.
-    slide(r, c) {
-        if (Math.abs(r - this.emptyR) + Math.abs(c - this.emptyC) !== 1) return false;
+    // Slide tile at (r,c) toward the empty space.
+    // If allowMulti is true and (r,c) shares a row or column with the empty
+    // cell, ALL tiles between them shift at once (mobile-only multi-slide).
+    // If allowMulti is false, only adjacent tiles can slide (desktop behavior).
+    slide(r, c, allowMulti = false) {
         if (this.grid[r][c] === null) return false;
 
-        // Swap in data
-        this.grid[this.emptyR][this.emptyC] = this.grid[r][c];
-        this.grid[r][c] = null;
+        // Must be in the same row or same column as the empty cell
+        if (r !== this.emptyR && c !== this.emptyC) return false;
 
-        // Update DOM: move tile child from source cell to empty cell
-        const srcCell = this.cellEls[r][c];
-        const dstCell = this.cellEls[this.emptyR][this.emptyC];
+        // If multi-slide is disabled, require adjacency
+        if (!allowMulti && Math.abs(r - this.emptyR) + Math.abs(c - this.emptyC) !== 1) return false;
 
-        const tileEl = srcCell.querySelector('.tile');
-        if (tileEl) {
-            // Calculate the pixel offset from destination back to source
-            const srcRect = srcCell.getBoundingClientRect();
-            const dstRect = dstCell.getBoundingClientRect();
-            const dx = srcRect.left - dstRect.left;
-            const dy = srcRect.top - dstRect.top;
-
-            // Move tile to destination cell
-            dstCell.appendChild(tileEl);
-            dstCell.classList.remove('empty');
-            srcCell.classList.add('empty');
-
-            // Start the tile at its old visual position (offset)
-            tileEl.style.transition = 'none';
-            tileEl.style.transform = `translate(${dx}px, ${dy}px)`;
-
-            // Animate to final position on next frame
-            requestAnimationFrame(() => {
-                tileEl.style.transition = 'transform 0.12s ease-out';
-                tileEl.style.transform = 'translate(0, 0)';
-            });
+        // Build list of cells to shift, from the empty cell toward (r,c)
+        const steps = [];
+        if (r === this.emptyR) {
+            // Same row — slide horizontally
+            const dir = c > this.emptyC ? 1 : -1;
+            for (let cc = this.emptyC + dir; cc !== c + dir; cc += dir) {
+                steps.push([r, cc]);
+            }
+        } else {
+            // Same column — slide vertically
+            const dir = r > this.emptyR ? 1 : -1;
+            for (let rr = this.emptyR + dir; rr !== r + dir; rr += dir) {
+                steps.push([rr, c]);
+            }
         }
 
+        if (steps.length === 0) return false;
+
+        // Shift data: move each tile one step toward the empty space
+        // Process in order: first tile fills the empty, second fills first's spot, etc.
+        let prevR = this.emptyR, prevC = this.emptyC;
+        for (const [sr, sc] of steps) {
+            this.grid[prevR][prevC] = this.grid[sr][sc];
+
+            // Update DOM for this tile
+            const srcCell = this.cellEls[sr][sc];
+            const dstCell = this.cellEls[prevR][prevC];
+            const tileEl = srcCell.querySelector('.tile');
+            if (tileEl) {
+                const srcRect = srcCell.getBoundingClientRect();
+                const dstRect = dstCell.getBoundingClientRect();
+                const dx = srcRect.left - dstRect.left;
+                const dy = srcRect.top - dstRect.top;
+
+                dstCell.appendChild(tileEl);
+                dstCell.classList.remove('empty');
+
+                tileEl.style.transition = 'none';
+                tileEl.style.transform = `translate(${dx}px, ${dy}px)`;
+                requestAnimationFrame(() => {
+                    tileEl.style.transition = 'transform 0.12s ease-out';
+                    tileEl.style.transform = 'translate(0, 0)';
+                });
+            }
+
+            prevR = sr;
+            prevC = sc;
+        }
+
+        // Last cell in the chain becomes empty
+        this.grid[r][c] = null;
+        this.cellEls[r][c].classList.add('empty');
         this.emptyR = r;
         this.emptyC = c;
 
         playSound('slide');
-        // Haptic feedback on supported devices
         try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) { }
         return true;
     }
@@ -387,7 +414,7 @@ class Game {
                     if (cell) {
                         const r = parseInt(cell.dataset.r);
                         const c = parseInt(cell.dataset.c);
-                        if (board.slide(r, c)) this.checkWin();
+                        if (board.slide(r, c, true)) this.checkWin();
                     }
                 }
             }
